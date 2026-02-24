@@ -1,0 +1,55 @@
+name: Autograding Tests
+'on':
+- push
+- repository_dispatch
+permissions:
+  checks: write
+  actions: read
+  contents: read
+jobs:
+  run-autograding-tests:
+    runs-on: ubuntu-latest
+    if: github.actor != 'github-classroom[bot]'
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    - name: CH10PE02 Test
+      id: ch10pe02-test
+      uses: classroom-resources/autograding-io-grader@v1
+      with:
+        test-name: CH10PE02 Test
+        setup-command: g++ CH10PE02/* -o CH10PE02test
+        command: "./CH10PE02test"
+        input: ''
+        expected-output: "Product Name: \nProduct ID: \nManufacturer: \nQuantities
+          In Stock: 0\nPrice: 0\nDiscount: 0\n***************\n\nProduct Name: Microwave\nProduct
+          ID: M3562\nManufacturer: GeneralPool\nQuantities In Stock: 35\nPrice: 175\nDiscount:
+          0.1\n********************************"
+        comparison-method: contains
+        timeout: 10
+        max-score: 1
+    - name: CH10PE04 Test
+      id: ch10pe04-test
+      uses: classroom-resources/autograding-io-grader@v1
+      with:
+        test-name: CH10PE04 Test
+        setup-command: g++ CH10PE04/* -o CH10PE04test
+        command: "./CH10PE04test"
+        input: ''
+        expected-output: |-
+          Counter = 0
+
+          After Increment counter1: 1
+          Counter2 = 5
+          After decrement counter2 = 4
+          After resetting counter1: 0
+        comparison-method: contains
+        timeout: 10
+        max-score: 1
+    - name: Autograding Reporter
+      uses: classroom-resources/autograding-grading-reporter@v1
+      env:
+        CH10PE02-TEST_RESULTS: "${{steps.ch10pe02-test.outputs.result}}"
+        CH10PE04-TEST_RESULTS: "${{steps.ch10pe04-test.outputs.result}}"
+      with:
+        runners: ch10pe02-test,ch10pe04-test
